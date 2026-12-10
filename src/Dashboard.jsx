@@ -22,6 +22,7 @@ function StatCard({ label, value, detail, icon, accent = 'blue' }) {
     blue: 'from-blue-600 via-blue-700 to-indigo-800',
     violet: 'from-violet-600 via-purple-700 to-fuchsia-800',
     emerald: 'from-emerald-500 via-teal-600 to-cyan-800',
+    rose: 'from-rose-600 via-red-700 to-orange-800',
   };
 
   return (
@@ -40,6 +41,129 @@ function StatCard({ label, value, detail, icon, accent = 'blue' }) {
       </div>
       <div className="relative mt-5 h-1 overflow-hidden rounded-full bg-white/20">
         <div className="h-full w-1/3 rounded-full bg-white/70 transition-all duration-500 group-hover:w-2/3" />
+      </div>
+    </section>
+  );
+}
+
+function SalesSummaryCard({ stats }) {
+  const totalSales =
+    Number(stats.grandTotalCoffinAmount || 0) +
+    Number(stats.totalOtherCharges || 0);
+
+  const unsettledBalance = stats.totalUnsettledBalance;
+
+  const financialItems = [
+    {
+      label: 'Assistance',
+      value: currency.format(stats.totalAssistance || 0),
+      icon: '🤝',
+      gradient: 'from-sky-600 via-blue-700 to-indigo-800',
+    },
+    {
+      label: 'Payments',
+      value: currency.format(stats.totalPayments || 0),
+      icon: '💳',
+      gradient: 'from-violet-600 via-purple-700 to-fuchsia-800',
+    },
+    {
+      label: 'Other charges',
+      value: currency.format(stats.totalOtherCharges || 0),
+      icon: '🧾',
+      gradient: 'from-cyan-600 via-teal-700 to-emerald-800',
+    },
+    {
+      label: 'Unsettled balance',
+      value:
+        unsettledBalance == null
+          ? 'Not provided'
+          : currency.format(unsettledBalance),
+      icon: '⌛',
+      gradient: 'from-amber-500 via-orange-600 to-rose-700',
+    },
+  ];
+
+  const peopleItems = [
+    {
+      label: 'Total clients',
+      value: number.format(stats.totalClients || 0),
+      detail: 'This month',
+      icon: '👥',
+      gradient: 'from-blue-600 via-blue-700 to-indigo-800',
+    },
+    {
+      label: 'Senior citizens',
+      value: number.format(stats.seniors || 0),
+      detail: 'Age 60+',
+      icon: '🧓',
+      gradient: 'from-violet-600 via-purple-700 to-fuchsia-800',
+    },
+  ];
+
+  return (
+    <section className="grid min-w-0 grid-cols-1 gap-3 xl:col-span-12 xl:grid-cols-12 xl:items-stretch">
+      {/* Column 1: dominant sales card */}
+      <div className="group relative isolate flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-900 p-5 text-white shadow-lg shadow-emerald-950/15 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-950/20 sm:p-6 xl:col-span-6 xl:min-h-[320px] xl:p-7 motion-reduce:transform-none motion-reduce:transition-none">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(52,211,153,0.2),transparent_48%),radial-gradient(ellipse_at_bottom_left,rgba(45,212,191,0.12),transparent_42%)]" />
+        <div className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full border border-white/[0.08] transition-transform duration-700 group-hover:scale-110" />
+        <div className="relative">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-300/15 text-lg ring-1 ring-emerald-200/20" aria-hidden="true">₱</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-100/75">Monthly sales</span>
+          </div>
+          <p className="mt-6 text-sm font-medium text-white/65">Month’s Total Sales</p>
+          <p className="mt-3 break-words text-[clamp(2.25rem,4vw,4.25rem)] font-extrabold leading-none tracking-tight tabular-nums">
+            {currency.format(totalSales)}
+          </p>
+          <p className="mt-3 text-sm text-white/55">Coffin sales + other charges</p>
+        </div>
+        <div className="relative mt-6">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.09] px-3.5 py-2 text-xs text-white/75 ring-1 ring-white/[0.08]">
+            <span className="h-2 w-2 rounded-full bg-amber-300" />
+            Clients with balance
+            <strong className="text-white tabular-nums">{number.format(stats.clientsWithBalance || 0)}</strong>
+          </span>
+        </div>
+      </div>
+
+      {/* Column 2: four gradient financial tiles in a 2x2 bento */}
+      <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3 xl:col-span-4 xl:grid-rows-2">
+        {financialItems.map((item) => (
+          <div
+            key={item.label}
+            className={`group/tile relative isolate flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${item.gradient} p-3.5 text-white shadow-md shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-4`}
+          >
+            <div className="pointer-events-none absolute -right-7 -top-8 h-24 w-24 rounded-full bg-white/10 blur-2xl transition-transform duration-500 group-hover/tile:scale-150" />
+            <div className="relative flex min-w-0 items-center gap-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/15 text-sm ring-1 ring-white/20" aria-hidden="true">{item.icon}</span>
+              <p className="min-w-0 text-[10px] font-bold uppercase leading-tight tracking-[0.05em] text-white/75 sm:text-[11px]">{item.label}</p>
+            </div>
+            <p className="relative mt-4 break-words text-base font-bold leading-tight tracking-tight tabular-nums sm:text-lg" title={item.value}>{item.value}</p>
+            {item.label === 'Unsettled balance' && (
+              <p className="relative mt-1 text-[10px] text-white/65">Outstanding amount</p>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Column 3: client count and seniors in their own gradient tiles */}
+      <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3 xl:col-span-2 xl:grid-cols-1 xl:grid-rows-2">
+        {peopleItems.map((item) => (
+          <div
+            key={item.label}
+            className={`group/people relative isolate flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br ${item.gradient} p-3.5 text-white shadow-md shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-4`}
+          >
+            <div className="pointer-events-none absolute -right-7 -top-8 h-24 w-24 rounded-full bg-white/10 blur-2xl transition-transform duration-500 group-hover/people:scale-150" />
+            <div className="relative flex min-w-0 items-center gap-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/15 text-sm ring-1 ring-white/20" aria-hidden="true">{item.icon}</span>
+              <p className="min-w-0 text-[10px] font-bold uppercase leading-tight tracking-[0.05em] text-white/75">{item.label}</p>
+            </div>
+            <div className="relative mt-3">
+              <p className="text-2xl font-extrabold leading-none tracking-tight tabular-nums sm:text-3xl">{item.value}</p>
+              <p className="mt-1.5 text-[10px] text-white/65">{item.detail}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -141,15 +265,25 @@ export default function DashboardUI() {
   const embalmerStats = safeStats.embalmerStats || {};
   const coffinStats = safeStats.coffinStats || {};
   const locationCounts = safeStats.locationCounts || {};
+  const inclusionStats = safeStats.inclusionStats || {};
+  const otherChargeStats = safeStats.otherChargeStats || {};
 
   const coffinRows = useMemo(
     () => Object.entries(coffinStats).sort((a, b) => (b[1]?.totalAmount || 0) - (a[1]?.totalAmount || 0)),
     [coffinStats]
   );
 
+  const otherChargeRows = useMemo(
+    () => Object.entries(otherChargeStats).sort((a, b) => (b[1]?.totalAmount || 0) - (a[1]?.totalAmount || 0)),
+    [otherChargeStats]
+  );
+
   const hasData = Number(safeStats.totalClients || 0) > 0 ||
     Object.keys(planCounts).length > 0 || Object.keys(embalmerStats).length > 0 ||
-    Object.keys(coffinStats).length > 0 || Object.keys(locationCounts).length > 0;
+    Object.keys(coffinStats).length > 0 || Object.keys(locationCounts).length > 0 ||
+    Object.keys(inclusionStats).length > 0 || Object.keys(otherChargeStats).length > 0 ||
+    Number(safeStats.totalPayments || 0) > 0 || Number(safeStats.totalOtherCharges || 0) > 0 ||
+    Number(safeStats.totalAssistance || 0) > 0;
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-800 sm:px-6 lg:px-8">
@@ -200,10 +334,43 @@ export default function DashboardUI() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <StatCard label="Total clients" value={number.format(safeStats.totalClients || 0)} detail="Clients recorded this month" icon="👥" accent="blue" />
-              <StatCard label="Senior citizens" value={number.format(safeStats.seniors || 0)} detail="Age 60 and above" icon="🧓" accent="violet" />
-              <StatCard label="Total coffin amount" value={currency.format(safeStats.grandTotalCoffinAmount || 0)} detail="Recorded coffin value" icon="₱" accent="emerald" />
+            <div className="grid grid-cols-1 items-stretch gap-3 xl:grid-cols-12">
+              <SalesSummaryCard stats={safeStats} />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <Panel title="Monthly inclusions" subtitle={`${number.format(safeStats.totalInclusions || 0)} inclusion items recorded this month`}>
+                <RankedList items={inclusionStats} color="emerald" />
+              </Panel>
+              <Panel title="Monthly other charges" subtitle={`${number.format(safeStats.totalOtherChargeItems || 0)} charge entries · ${currency.format(safeStats.totalOtherCharges || 0)} total`}>
+                {otherChargeRows.length === 0 ? <EmptyState>No other charges recorded for this month.</EmptyState> : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[420px] text-left text-sm">
+                      <thead>
+                        <tr className="text-xs uppercase tracking-wide text-slate-400">
+                          <th className="pb-2 font-semibold">Charge / service</th>
+                          <th className="pb-2 text-right font-semibold">Count</th>
+                          <th className="pb-2 text-right font-semibold">Total</th>
+                          <th className="pb-2 text-right font-semibold">Average</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {otherChargeRows.map(([name, data]) => (
+                          <tr key={name} className="transition-all duration-300 hover:bg-gradient-to-r hover:from-violet-100 hover:via-indigo-50 hover:to-white">
+                            <td className="py-2 pr-3 font-medium text-slate-700">
+                              <div>{name || 'Unspecified'}</div>
+                              {data?.details && <p className="mt-0.5 max-w-[220px] truncate text-xs font-normal text-slate-400" title={data.details}>{data.details}</p>}
+                            </td>
+                            <td className="py-2 text-right tabular-nums text-slate-600">{number.format(data?.count || 0)}</td>
+                            <td className="py-2 text-right font-semibold tabular-nums text-violet-700">{currency.format(data?.totalAmount || 0)}</td>
+                            <td className="py-2 text-right tabular-nums text-slate-600">{currency.format(data?.averageAmount || 0)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Panel>
             </div>
 
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
